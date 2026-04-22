@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OutreachLog CRM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --bg:#eef5fd; --bg2:#e0ecfb; --surface:#ffffff; --sf2:#f4f9ff;
+      --border:#cfe0f5; --border2:#b3cfee;
+      --text:#0c2340; --text2:#2d5080; --muted:#6a90b8;
+      --accent:#1c7ed6; --acc2:#1568b8; --acclt:#dbeafe;
+      --green:#16a34a; --greenlt:#dcfce7;
+      --amber:#d97706; --amberlt:#fef3c7;
+      --red:#dc2626; --redlt:#fee2e2;
+      --purple:#7c3aed; --purplelt:#ede9fe;
+      --shadow:0 1px 3px rgba(12,35,64,.07),0 4px 14px rgba(12,35,64,.05);
+      --r:12px; --font:'Inter',sans-serif; --fd:'Plus Jakarta Sans',sans-serif;
+    }
+    html,body{height:100%;overflow:hidden;}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;}
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+
+```
+#app{display:flex;height:100vh;}
+
+/* NAV */
+#nav{width:216px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;box-shadow:var(--shadow);}
+.nav-logo{padding:18px 18px 14px;border-bottom:1px solid var(--border);font-family:var(--fd);font-size:16px;font-weight:800;color:var(--accent);}
+.nav-logo small{display:block;font-size:9px;font-weight:500;color:var(--muted);margin-top:2px;letter-spacing:1.2px;text-transform:uppercase;}
+.nav-sec{padding:14px 14px 4px;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.3px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:10px 14px;margin:1px 8px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .14s;}
+.nav-item:hover{background:var(--acclt);color:var(--accent);}
+.nav-item.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(28,126,214,.28);}
+.nav-item .ni{font-size:15px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.28);}
+.nav-foot{margin-top:auto;padding:14px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);}
+.save-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;box-shadow:var(--shadow);}
+.tb-title{font-family:var(--fd);font-size:17px;font-weight:700;}
+.tb-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.tb-right{display:flex;gap:8px;align-items:center;}
+#content{flex:1;overflow-y:auto;padding:22px;}
+
+.panel{display:none;} .panel.active{display:block;}
+
+/* BUTTONS */
+.btn{cursor:pointer;border:none;font-family:var(--font);font-size:12px;font-weight:600;padding:9px 17px;border-radius:8px;transition:all .14s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(28,126,214,.28);}
+.btn-primary:hover{background:var(--acc2);}
+.btn-secondary{background:var(--acclt);color:var(--accent);border:1px solid var(--border2);}
+.btn-secondary:hover{background:var(--bg2);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--sf2);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-sm{padding:6px 13px;font-size:11px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);}
+.cp{padding:20px;}
+
+/* DASHBOARD */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.kpi{padding:18px 20px;position:relative;overflow:hidden;}
+.kpi-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px;}
+.kpi-val{font-family:var(--fd);font-size:26px;font-weight:800;line-height:1;}
+.kpi-lbl{font-size:10px;color:var(--muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;}
+.kpi-trend{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;}
+.dash-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;border-bottom:1px solid var(--border);}
+.sec-hdr-t{font-family:var(--fd);font-size:13px;font-weight:700;}
+.act-row{display:flex;align-items:flex-start;gap:11px;padding:11px 18px;border-bottom:1px solid var(--bg2);transition:background .1s;cursor:pointer;}
+.act-row:last-child{border-bottom:none;}
+.act-row:hover{background:var(--sf2);}
+.act-ava{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--fd);flex-shrink:0;}
+.act-body{flex:1;min-width:0;}
+.act-name{font-size:12px;font-weight:600;}
+.act-desc{font-size:11px;color:var(--muted);margin-top:1px;}
+.act-time{font-size:10px;color:var(--muted);flex-shrink:0;}
+.lb-row{display:flex;align-items:center;gap:11px;padding:11px 18px;border-bottom:1px solid var(--bg2);}
+.lb-row:last-child{border-bottom:none;}
+.lb-rank{font-family:var(--fd);font-size:14px;font-weight:800;color:var(--muted);width:22px;}
+.lb-bar-w{flex:1;}
+.lb-name{font-size:12px;font-weight:600;margin-bottom:4px;}
+.lb-bar{height:5px;border-radius:10px;background:var(--bg2);overflow:hidden;}
+.lb-fill{height:100%;border-radius:10px;background:var(--accent);transition:width .6s;}
+.lb-cnt{font-size:12px;font-weight:700;color:var(--accent);}
+.donut-w{display:flex;align-items:center;gap:18px;padding:16px 18px;}
+.donut{width:76px;height:76px;border-radius:50%;flex-shrink:0;}
+.d-legend{flex:1;display:flex;flex-direction:column;gap:7px;}
+.d-item{display:flex;align-items:center;gap:7px;font-size:12px;}
+.d-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* CONTACTS */
+.contacts-layout{display:grid;grid-template-columns:288px 1fr;min-height:calc(100vh - 136px);}
+.c-sidebar{border-right:1px solid var(--border);background:var(--surface);border-radius:var(--r) 0 0 var(--r);overflow:hidden;}
+.c-detail{background:var(--sf2);border-radius:0 var(--r) var(--r) 0;overflow:hidden;}
+.cl-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:9px;}
+.srch{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px 8px 30px;font-family:var(--font);font-size:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%236a90b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:9px center;transition:border .14s;}
+.srch:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(28,126,214,.1);}
+.srch::placeholder{color:var(--muted);}
+.ci{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--bg2);cursor:pointer;transition:background .1s;}
+.ci:hover{background:var(--sf2);}
+.ci.active{background:var(--acclt);border-left:3px solid var(--accent);padding-left:10px;}
+.ci-av{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--fd);flex-shrink:0;}
+.ci-m{flex:1;min-width:0;}
+.ci-n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-s{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-d{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.cd-hdr{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
+.cd-av{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;font-family:var(--fd);flex-shrink:0;}
+.cd-nm{font-family:var(--fd);font-size:16px;font-weight:700;}
+.cd-inf{display:flex;gap:12px;margin-top:4px;font-size:11px;color:var(--muted);flex-wrap:wrap;}
+.cd-stats{display:flex;border-bottom:1px solid var(--border);background:var(--surface);}
+.cd-s{flex:1;padding:12px 14px;text-align:center;border-right:1px solid var(--border);}
+.cd-s:last-child{border-right:none;}
+.cd-sv{font-family:var(--fd);font-size:19px;font-weight:800;}
+.cd-sl{font-size:9px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.8px;}
+.cd-logs-area{overflow-y:auto;max-height:calc(100vh - 360px);}
+.cd-logs-hdr{padding:11px 16px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;background:var(--surface);}
+.log-i{padding:13px 16px;border-bottom:1px solid var(--bg2);background:var(--surface);transition:background .1s;}
+.log-i:hover{background:var(--sf2);}
+.log-i:last-child{border-bottom:none;}
+.log-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.log-meta{display:flex;align-items:center;gap:5px;margin-bottom:7px;flex-wrap:wrap;}
+.log-rep{font-size:11px;font-weight:700;}
+.log-sep{color:var(--border2);}
+.log-t{font-size:10px;color:var(--muted);}
+.log-msg{font-size:12px;color:var(--text2);background:var(--sf2);border:1px solid var(--border);border-radius:7px;padding:7px 11px;margin-bottom:5px;font-style:italic;}
+.log-note{font-size:11px;color:var(--text2);}
+.log-nrsp{font-size:11px;color:var(--muted);}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+.pg{background:var(--greenlt);color:var(--green);}
+.pa{background:var(--amberlt);color:var(--amber);}
+.pr{background:var(--redlt);color:var(--red);}
+
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:54px 20px;gap:9px;color:var(--muted);text-align:center;}
+.e-ico{font-size:40px;}
+.e-ttl{font-family:var(--fd);font-size:14px;font-weight:700;color:var(--text2);}
+.e-sub{font-size:12px;}
+
+/* FEED */
+.feed-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.f-btn{padding:6px 13px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .14s;font-family:var(--font);}
+.f-btn:hover{border-color:var(--accent);color:var(--accent);}
+.f-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* FORMS */
+.fw{max-width:520px;}
+.ftitle{font-family:var(--fd);font-size:17px;font-weight:700;margin-bottom:18px;}
+.ftitle span{color:var(--accent);}
+.back-link{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;margin-bottom:14px;transition:color .14s;background:none;border:none;font-family:var(--font);padding:0;}
+.back-link:hover{color:var(--accent);}
+.fg{margin-bottom:15px;}
+.fr{display:flex;gap:11px;}
+.fr .fg{flex:1;}
+.flbl{display:block;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.freq{color:var(--red);}
+.field{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:9px 12px;font-family:var(--font);font-size:13px;transition:border .14s;}
+.field:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(28,126,214,.1);}
+.field::placeholder{color:var(--muted);}
+textarea.field{resize:vertical;min-height:74px;}
+select.field{cursor:pointer;}
+.out-opts{display:flex;gap:8px;flex-wrap:wrap;}
+.oo{padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;border:1.5px solid var(--border);color:var(--muted);background:var(--surface);transition:all .14s;font-family:var(--font);}
+.oo:hover{background:var(--sf2);color:var(--text);}
+.oo.sg{border-color:var(--green);background:var(--greenlt);color:var(--green);}
+.oo.sa{border-color:var(--amber);background:var(--amberlt);color:var(--amber);}
+.oo.sr{border-color:var(--red);background:var(--redlt);color:var(--red);}
+.na-notice{padding:10px 13px;background:var(--redlt);border:1px solid #fecaca;border-radius:8px;font-size:12px;color:var(--red);margin-bottom:14px;}
+.btn-row{display:flex;gap:9px;margin-top:6px;}
+
+@media(max-width:880px){
+  #nav{width:56px;}
+  .nav-logo small,.nav-item span,.nav-sec,.nav-badge,.nav-foot span:not(.save-dot){display:none;}
+  .nav-item{justify-content:center;padding:11px;}
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .contacts-layout{grid-template-columns:1fr;}
+  .c-detail{display:none;border-radius:var(--r);margin-top:10px;}
+  .c-detail.show{display:block;}
+}
+```
+
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- NAV -->
+
+  <div id="nav">
+    <div class="nav-logo">OutreachLog <small>DM Tracking · CRM</small></div>
+    <div class="nav-sec">Menu</div>
+    <div class="nav-item active" id="nav-dashboard"   onclick="goTo('dashboard')"><span class="ni">📊</span><span>Dashboard</span></div>
+    <div class="nav-item"        id="nav-contacts"    onclick="goTo('contacts')"> <span class="ni">👥</span><span>Contacts</span><span class="nav-badge" id="nb-c">0</span></div>
+    <div class="nav-item"        id="nav-feed"        onclick="goTo('feed')">     <span class="ni">📋</span><span>Activity Feed</span><span class="nav-badge" id="nb-f">0</span></div>
+    <div class="nav-foot"><span class="save-dot"></span><span id="sync-lbl">Auto-saved</span></div>
+  </div>
+
+  <!-- MAIN -->
+
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div class="tb-title" id="pg-title">Dashboard</div>
+        <div class="tb-sub"   id="pg-sub">Overview of all outreach activity</div>
+      </div>
+      <div class="tb-right">
+        <span style="font-size:11px;color:var(--muted);" id="last-upd"></span>
+        <button class="btn btn-primary" onclick="goTo('new-contact')">+ New Contact</button>
+      </div>
+    </div>
+
+```
+<div id="content">
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="kpi-grid" id="kpi-row"></div>
+    <div class="dash-row">
+      <div class="card">
+        <div class="sec-hdr"><div class="sec-hdr-t">Recent Activity</div></div>
+        <div id="dash-recent"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="sec-hdr"><div class="sec-hdr-t">Rep Leaderboard</div></div>
+          <div id="dash-lb"></div>
+        </div>
+        <div class="card">
+          <div class="sec-hdr"><div class="sec-hdr-t">Outcome Breakdown</div></div>
+          <div id="dash-out"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACTS -->
+  <div class="panel" id="panel-contacts">
+    <div class="contacts-layout card" style="padding:0;overflow:hidden;">
+      <div class="c-sidebar">
+        <div class="cl-head">
+          <input class="srch" id="srch" type="text" placeholder="Search name, phone, email, notes…" oninput="renderCList()"/>
+          <button class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;" onclick="goTo('new-contact')">+ Add Contact</button>
+        </div>
+        <div id="c-list" style="overflow-y:auto;max-height:calc(100vh - 220px);"></div>
+      </div>
+      <div class="c-detail" id="c-detail">
+        <div class="empty"><div class="e-ico">👆</div><div class="e-ttl">Select a contact</div><div class="e-sub">Choose from the list to view their history</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEED -->
+  <div class="panel" id="panel-feed">
+    <div class="feed-filters">
+      <button class="f-btn active" id="ff-All"     onclick="setFF('All','rep')">All Reps</button>
+      <button class="f-btn"        id="ff-You"     onclick="setFF('You','rep')">You</button>
+      <button class="f-btn"        id="ff-Partner" onclick="setFF('Partner','rep')">Partner</button>
+      <span style="color:var(--border2);padding:0 2px;">|</span>
+      <button class="f-btn active" id="fo-All"   onclick="setFF('All','out')">All Outcomes</button>
+      <button class="f-btn"        id="fo-Convo" onclick="setFF('Responded & Convo','out')">💬 Convo</button>
+      <button class="f-btn"        id="fo-Reply" onclick="setFF('Replied Only','out')">↩️ Reply</button>
+      <button class="f-btn"        id="fo-None"  onclick="setFF('No Reply','out')">🔕 No Reply</button>
+    </div>
+    <div class="card" id="feed-list" style="overflow:hidden;"></div>
+  </div>
+
+  <!-- LOG FORM -->
+  <div class="panel" id="panel-log">
+    <button class="back-link" onclick="goTo('contacts')">← Back to contacts</button>
+    <div class="ftitle">Log Outreach · <span id="log-cname"></span></div>
+    <div class="card cp fw">
+      <div class="fr">
+        <div class="fg">
+          <label class="flbl">Rep</label>
+          <select class="field" id="lf-rep"><option>You</option><option>Partner</option></select>
+        </div>
+        <div class="fg">
+          <label class="flbl">Date &amp; Time <span class="freq">*</span></label>
+          <input class="field" type="datetime-local" id="lf-time" oninput="chkLog()"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="flbl">Message Sent <span class="freq">*</span></label>
+        <textarea class="field" id="lf-msg" placeholder="Paste or type the DM you sent…" oninput="chkLog()"></textarea>
+      </div>
+      <div class="fg">
+        <label class="flbl">Outcome <span class="freq">*</span></label>
+        <div class="out-opts">
+          <button class="oo" id="oo-c" onclick="selOut('Responded & Convo')">💬 Responded &amp; Convo</button>
+          <button class="oo" id="oo-r" onclick="selOut('Replied Only')">↩️ Replied Only</button>
+          <button class="oo" id="oo-n" onclick="selOut('No Reply')">🔕 No Reply</button>
+        </div>
+      </div>
+      <div id="notes-g" class="fg" style="display:none;">
+        <label class="flbl">Notes / Their Reply</label>
+        <textarea class="field" id="lf-notes" placeholder="Paste their response or add notes…"></textarea>
+      </div>
+      <div id="na-note" class="na-notice" style="display:none;">🔕 Will be logged as N/A — no response received</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="save-log-btn" onclick="saveLog()" disabled>Save Log</button>
+        <button class="btn btn-ghost"   onclick="goTo('contacts')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW CONTACT -->
+  <div class="panel" id="panel-new-contact">
+    <button class="back-link" onclick="goTo('contacts')">← Back to contacts</button>
+    <div class="ftitle">Add New Contact</div>
+    <div class="card cp fw">
+      <div class="fg">
+        <label class="flbl">Full Name <span class="freq">*</span></label>
+        <input class="field" type="text" id="nc-name" placeholder="e.g. Marcus Johnson"/>
+      </div>
+      <div class="fr">
+        <div class="fg">
+          <label class="flbl">Phone</label>
+          <input class="field" type="text" id="nc-phone" placeholder="555-000-0000"/>
+        </div>
+        <div class="fg">
+          <label class="flbl">Email</label>
+          <input class="field" type="email" id="nc-email" placeholder="email@example.com"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="flbl">Notes</label>
+        <textarea class="field" id="nc-notes" placeholder="Initial notes about this lead…"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveCont()">Save Contact</button>
+        <button class="btn btn-ghost"   onclick="goTo('contacts')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+// ─── DATA (localStorage) ──────────────────────────────────────
+const STORE = 'outreachlog_v1';
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || { contacts:{}, logs:{} }; }
+  catch(e) { return { contacts:{}, logs:{} }; }
+}
+function persist() {
+  localStorage.setItem(STORE, JSON.stringify({ contacts, logs }));
+  document.getElementById('sync-lbl').textContent = 'Saved ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+const stored = load();
+let contacts = stored.contacts;
+let logs     = stored.logs;
+
+// Seed demo data if empty
+if (!Object.keys(contacts).length) {
+  contacts = {
+    'd1':{ id:'d1', name:'Marcus Johnson',  phone:'555-201-4455', email:'marcus.j@gmail.com',   notes:'' },
+    'd2':{ id:'d2', name:'Destiny Williams', phone:'555-388-9921', email:'dest.w@yahoo.com',     notes:'' },
+    'd3':{ id:'d3', name:'Jordan Rivers',    phone:'555-774-2200', email:'j.rivers@gmail.com',   notes:'Interested in the SUV package' },
+  };
+  logs = {
+    'd1':[
+      { id:'l1', contactId:'d1', rep:'Partner', time:'2026-04-21T14:30', message:"Marcus just following up again, lmk when you're free", outcome:'Replied Only',        notes:"He said he'll call back" },
+      { id:'l2', contactId:'d1', rep:'You',     time:'2026-04-21T09:15', message:'Hey Marcus, checking in on the deal we discussed',     outcome:'No Reply',            notes:'N/A' },
+    ],
+    'd2':[
+      { id:'l3', contactId:'d2', rep:'You',     time:'2026-04-20T11:00', message:'Hey Destiny! Wanted to follow up on your inquiry',     outcome:'Responded & Convo',   notes:"She's interested, wants to come in Friday" },
+    ],
+    'd3':[
+      { id:'l4', contactId:'d3', rep:'Partner', time:'2026-04-19T16:45', message:'Jordan here is the info on that package we talked about', outcome:'Responded & Convo', notes:'He wants to come in Saturday morning' },
+    ],
+  };
+  persist();
+}
+
+// ─── STATE ────────────────────────────────────────────────────
+let selId='', curOut='', pgRep='All', pgOut='All', curPage='dashboard';
+const AVC=['#1c7ed6','#7c3aed','#16a34a','#d97706','#dc2626','#0891b2','#9333ea','#0d9488'];
+
+// ─── HELPERS ─────────────────────────────────────────────────
+function ini(n){ return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function avc(id){ let h=0; for(let c of String(id)) h=c.charCodeAt(0)+((h<<5)-h); return AVC[Math.abs(h)%AVC.length]; }
+function oc(o){ return o==='Responded & Convo'?'var(--green)':o==='Replied Only'?'var(--amber)':'var(--red)'; }
+function oi(o){ return o==='Responded & Convo'?'💬':o==='Replied Only'?'↩️':'🔕'; }
+function opill(o){ const c=o==='Responded & Convo'?'g':o==='Replied Only'?'a':'r'; return `<span class="pill p${c}">${oi(o)} ${o}</span>`; }
+function fmt(iso){ if(!iso)return'—'; const d=new Date(iso); return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}); }
+function ago(iso){ if(!iso)return''; const m=Math.floor((Date.now()-new Date(iso))/60000); if(m<1)return'just now'; if(m<60)return m+'m ago'; const h=Math.floor(m/60); if(h<24)return h+'h ago'; return Math.floor(h/24)+'d ago'; }
+function allLogs(){ const a=[]; Object.values(logs).forEach(ls=>ls.forEach(l=>a.push(l))); return a.sort((a,b)=>new Date(b.time)-new Date(a.time)); }
+function cLogs(id){ return (logs[id]||[]).slice().sort((a,b)=>new Date(b.time)-new Date(a.time)); }
+
+function onUpdate(){
+  document.getElementById('nb-c').textContent = Object.keys(contacts).length;
+  document.getElementById('nb-f').textContent = allLogs().length;
+  const last=allLogs()[0];
+  if(last) document.getElementById('last-upd').textContent='Updated '+ago(last.time);
+  if(curPage==='dashboard') renderDash();
+  if(curPage==='contacts'){ renderCList(); if(selId) renderDetail(selId); }
+  if(curPage==='feed') renderFeed();
+}
+
+// ─── NAV ─────────────────────────────────────────────────────
+function goTo(p){
+  curPage=p;
+  ['dashboard','contacts','feed','log','new-contact'].forEach(x=>{
+    document.getElementById('panel-'+x)?.classList.toggle('active',x===p);
+    document.getElementById('nav-'+x)?.classList.toggle('active',x===p);
+  });
+  const T={
+    dashboard:['Dashboard','Overview of all outreach activity'],
+    contacts: ['Contacts','Manage and log your leads'],
+    feed:     ['Activity Feed','All outreach logs'],
+    log:      ['Log Outreach','Record a new DM or contact'],
+    'new-contact':['New Contact','Add a new lead'],
+  };
+  const t=T[p]||['',''];
+  document.getElementById('pg-title').textContent=t[0];
+  document.getElementById('pg-sub').textContent=t[1];
+  if(p==='dashboard') renderDash();
+  if(p==='contacts')  renderCList();
+  if(p==='feed')      renderFeed();
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────
+function renderDash(){
+  const al=allLogs(), tot=al.length;
+  const cv=al.filter(l=>l.outcome==='Responded & Convo').length;
+  const rp=al.filter(l=>l.outcome==='Replied Only').length;
+  const nr=al.filter(l=>l.outcome==='No Reply').length;
+  const rate=tot?Math.round((cv+rp)/tot*100):0;
+  const tc=Object.keys(contacts).length;
+
+  document.getElementById('kpi-row').innerHTML=[
+    {ico:'👥',v:tc,       lbl:'Total Contacts', col:'var(--accent)', bg:'var(--acclt)',    tr:null},
+    {ico:'📤',v:tot,      lbl:'Total Outreach', col:'var(--purple)', bg:'var(--purplelt)', tr:null},
+    {ico:'💬',v:cv,       lbl:'Conversations',  col:'var(--green)',  bg:'var(--greenlt)',  tr:null},
+    {ico:'📈',v:rate+'%', lbl:'Response Rate',  col:'var(--amber)',  bg:'var(--amberlt)',  tr:rate>50?'↑ Good':'↓ Low'},
+  ].map(k=>`<div class="card kpi"><div class="kpi-ico" style="background:${k.bg};color:${k.col}">${k.ico}</div><div class="kpi-val">${k.v}</div><div class="kpi-lbl">${k.lbl}</div>${k.tr?`<div class="kpi-trend" style="background:${k.col}20;color:${k.col}">${k.tr}</div>`:''}</div>`).join('');
+
+  document.getElementById('dash-recent').innerHTML=al.slice(0,9).map(l=>{
+    const c=contacts[l.contactId]; if(!c) return '';
+    const bg=avc(c.id);
+    return`<div class="act-row" onclick="selCont('${c.id}');goTo('contacts')"><div class="act-ava" style="background:${bg}22;color:${bg}">${ini(c.name)}</div><div class="act-body"><div class="act-name">${c.name}</div><div class="act-desc">${l.rep} · ${oi(l.outcome)} ${l.outcome}</div></div><div class="act-time">${ago(l.time)}</div></div>`;
+  }).join('') || '<div class="empty" style="padding:24px"><div class="e-sub">No activity yet — add a contact and log your first outreach</div></div>';
+
+  const rc={}; al.forEach(l=>{ rc[l.rep]=(rc[l.rep]||0)+1; });
+  const mx=Math.max(...Object.values(rc),1);
+  document.getElementById('dash-lb').innerHTML=Object.entries(rc).sort((a,b)=>b[1]-a[1]).map(([r,n],i)=>
+    `<div class="lb-row"><div class="lb-rank">${i+1}</div><div class="lb-bar-w"><div class="lb-name">${r}</div><div class="lb-bar"><div class="lb-fill" style="width:${n/mx*100}%"></div></div></div><div class="lb-cnt">${n}</div></div>`
+  ).join('') || '<div class="empty" style="padding:16px"><div class="e-sub">No data yet</div></div>';
+
+  const items=[
+    {lbl:'Responded & Convo',n:cv,pct:tot?Math.round(cv/tot*100):0,col:'var(--green)'},
+    {lbl:'Replied Only',     n:rp,pct:tot?Math.round(rp/tot*100):0,col:'var(--amber)'},
+    {lbl:'No Reply',         n:nr,pct:tot?Math.round(nr/tot*100):0,col:'var(--red)'},
+  ];
+  let cp=0;
+  const stops=items.map(it=>{ const s=`${it.col} ${cp}% ${cp+it.pct}%`; cp+=it.pct; return s; }).join(',');
+  document.getElementById('dash-out').innerHTML=`<div class="donut-w"><div class="donut" style="background:${tot?`conic-gradient(${stops})`:'var(--border)'}"></div><div class="d-legend">${items.map(it=>`<div class="d-item"><div class="d-dot" style="background:${it.col}"></div><span style="flex:1">${it.lbl}</span><b style="font-size:12px">${it.n}</b><span style="color:var(--muted);font-size:11px;margin-left:6px">${it.pct}%</span></div>`).join('')}</div></div>`;
+}
+
+// ─── CONTACTS ────────────────────────────────────────────────
+function renderCList(){
+  const q=(document.getElementById('srch')?.value||'').toLowerCase();
+  const el=document.getElementById('c-list'); if(!el) return;
+  const list=Object.values(contacts).filter(c=>
+    c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)||(c.email||'').toLowerCase().includes(q)||
+    (c.notes||'').toLowerCase().includes(q)||cLogs(c.id).some(l=>l.notes?.toLowerCase().includes(q)||l.message?.toLowerCase().includes(q))
+  ).sort((a,b)=>a.name.localeCompare(b.name));
+
+  el.innerHTML=list.length ? list.map(c=>{
+    const last=cLogs(c.id)[0]; const bg=avc(c.id);
+    return`<div class="ci ${c.id===selId?'active':''}" onclick="selCont('${c.id}')"><div class="ci-av" style="background:${bg}22;color:${bg}">${ini(c.name)}</div><div class="ci-m"><div class="ci-n">${c.name}</div><div class="ci-s">${last?last.rep+' · '+ago(last.time):'No logs yet'}</div></div>${last?`<div class="ci-d" style="background:${oc(last.outcome)}"></div>`:''}</div>`;
+  }).join('') : '<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px;">No contacts found</div>';
+}
+
+function selCont(id){
+  selId=id; renderCList(); renderDetail(id);
+  document.getElementById('c-detail').classList.add('show');
+}
+
+function renderDetail(id){
+  const c=contacts[id]; if(!c) return;
+  const pane=document.getElementById('c-detail');
+  const bg=avc(c.id); const cl=cLogs(id);
+  const cnt={'Responded & Convo':0,'Replied Only':0,'No Reply':0};
+  cl.forEach(l=>{ cnt[l.outcome]=(cnt[l.outcome]||0)+1; });
+
+  const logsHtml=cl.length ? cl.map(l=>{
+    const rc=l.rep==='You'?'var(--accent)':'var(--purple)';
+    const nh=(l.notes&&l.notes!=='N/A'&&l.notes!=='—')?`<div class="log-note">📝 ${l.notes}</div>`:`<div class="log-nrsp">No response logged</div>`;
+    return`<div class="log-i"><div class="log-top"><div style="flex:1"><div class="log-meta"><span class="log-rep" style="color:${rc}">${l.rep}</span><span class="log-sep">·</span><span class="log-t">${fmt(l.time)}</span><span class="log-sep">·</span><span class="log-t">${ago(l.time)}</span></div><div class="log-msg">"${l.message}"</div>${nh}</div>${opill(l.outcome)}</div></div>`;
+  }).join('') : `<div class="empty"><div class="e-ico">📭</div><div class="e-ttl">No logs yet</div><div class="e-sub"><span style="color:var(--accent);cursor:pointer" onclick="startLog('${id}')">Log first outreach →</span></div></div>`;
+
+  pane.innerHTML=`
+    <div class="cd-hdr">
+      <div style="display:flex;align-items:center;gap:13px">
+        <div class="cd-av" style="background:${bg}22;color:${bg}">${ini(c.name)}</div>
+        <div>
+          <div class="cd-nm">${c.name}</div>
+          <div class="cd-inf">${c.phone?`<span>📞 ${c.phone}</span>`:''}${c.email?`<span>✉️ ${c.email}</span>`:''}</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="startLog('${id}')">+ Log Outreach</button>
+    </div>
+    <div class="cd-stats">
+      <div class="cd-s"><div class="cd-sv" style="color:var(--green)">${cnt['Responded & Convo']}</div><div class="cd-sl">Convo</div></div>
+      <div class="cd-s"><div class="cd-sv" style="color:var(--amber)">${cnt['Replied Only']}</div><div class="cd-sl">Replied</div></div>
+      <div class="cd-s"><div class="cd-sv" style="color:var(--red)">${cnt['No Reply']}</div><div class="cd-sl">No Reply</div></div>
+      <div class="cd-s"><div class="cd-sv" style="color:var(--accent)">${cl.length}</div><div class="cd-sl">Total</div></div>
+    </div>
+    <div class="cd-logs-hdr">Outreach History</div>
+    <div class="cd-logs-area">${logsHtml}</div>`;
+}
+
+// ─── FEED ─────────────────────────────────────────────────────
+function setFF(val,type){
+  if(type==='rep'){
+    pgRep=val;
+    ['All','You','Partner'].forEach(r=>document.getElementById('ff-'+r)?.classList.toggle('active',r===val));
+  } else {
+    pgOut=val;
+    const m={'All':'All','Responded & Convo':'Convo','Replied Only':'Reply','No Reply':'None'};
+    Object.entries(m).forEach(([k,v])=>document.getElementById('fo-'+v)?.classList.toggle('active',k===val));
+  }
+  renderFeed();
+}
+
+function renderFeed(){
+  let feed=allLogs();
+  if(pgRep!=='All') feed=feed.filter(l=>l.rep===pgRep);
+  if(pgOut!=='All') feed=feed.filter(l=>l.outcome===pgOut);
+  const el=document.getElementById('feed-list'); if(!el) return;
+  el.innerHTML=feed.length ? feed.map(l=>{
+    const c=contacts[l.contactId]; if(!c) return '';
+    const rc=l.rep==='You'?'var(--accent)':'var(--purple)';
+    const nh=(l.notes&&l.notes!=='N/A'&&l.notes!=='—')?`<div class="log-note" style="margin-top:4px">📝 ${l.notes}</div>`:'';
+    return`<div class="log-i" onclick="selCont('${c.id}');goTo('contacts')" style="cursor:pointer"><div class="log-top"><div style="flex:1"><div class="log-meta"><span style="font-size:11px;font-weight:700;color:var(--accent)">${c.name}</span><span class="log-sep">·</span><span class="log-rep" style="color:${rc}">${l.rep}</span><span class="log-sep">·</span><span class="log-t">${fmt(l.time)}</span><span class="log-sep">·</span><span class="log-t">${ago(l.time)}</span></div><div class="log-msg">"${l.message}"</div>${nh}</div>${opill(l.outcome)}</div></div>`;
+  }).join('') : '<div class="empty"><div class="e-ico">📭</div><div class="e-ttl">No logs match filters</div></div>';
+}
+
+// ─── LOG FORM ─────────────────────────────────────────────────
+function startLog(id){
+  selId=id;
+  const c=contacts[id];
+  document.getElementById('log-cname').textContent=c?.name||'';
+  document.getElementById('lf-rep').value='You';
+  document.getElementById('lf-time').value='';
+  document.getElementById('lf-msg').value='';
+  document.getElementById('lf-notes').value='';
+  curOut='';
+  ['oo-c','oo-r','oo-n'].forEach(x=>document.getElementById(x).className='oo');
+  document.getElementById('notes-g').style.display='none';
+  document.getElementById('na-note').style.display='none';
+  document.getElementById('save-log-btn').disabled=true;
+  goTo('log');
+}
+
+function selOut(o){
+  curOut=o;
+  document.getElementById('oo-c').className='oo'+(o==='Responded & Convo'?' sg':'');
+  document.getElementById('oo-r').className='oo'+(o==='Replied Only'?' sa':'');
+  document.getElementById('oo-n').className='oo'+(o==='No Reply'?' sr':'');
+  document.getElementById('notes-g').style.display=o==='No Reply'?'none':'';
+  document.getElementById('na-note').style.display=o==='No Reply'?'':'none';
+  chkLog();
+}
+
+function chkLog(){
+  const t=document.getElementById('lf-time').value;
+  const m=document.getElementById('lf-msg').value.trim();
+  document.getElementById('save-log-btn').disabled=!(curOut&&t&&m);
+}
+
+function saveLog(){
+  const data={
+    id:'l'+Date.now(),
+    contactId:selId,
+    rep:document.getElementById('lf-rep').value,
+    time:document.getElementById('lf-time').value,
+    message:document.getElementById('lf-msg').value.trim(),
+    outcome:curOut,
+    notes:curOut==='No Reply'?'N/A':(document.getElementById('lf-notes').value.trim()||'—'),
+    createdAt:new Date().toISOString()
+  };
+  if(!logs[selId]) logs[selId]=[];
+  logs[selId].push(data);
+  persist();
+  onUpdate();
+  goTo('contacts');
+  renderDetail(selId);
+}
+
+function saveCont(){
+  const name=document.getElementById('nc-name').value.trim();
+  if(!name){ document.getElementById('nc-name').focus(); return; }
+  const id='c'+Date.now();
+  contacts[id]={
+    id, name,
+    phone:document.getElementById('nc-phone').value.trim(),
+    email:document.getElementById('nc-email').value.trim(),
+    notes:document.getElementById('nc-notes').value.trim(),
+    createdAt:new Date().toISOString()
+  };
+  persist();
+  onUpdate();
+  ['nc-name','nc-phone','nc-email','nc-notes'].forEach(x=>document.getElementById(x).value='');
+  selId=id;
+  goTo('contacts');
+  renderDetail(id);
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────
+onUpdate();
+</script>
+
+</body>
+</html>
